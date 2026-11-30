@@ -173,7 +173,6 @@ export class InspectionService {
         inspectorAbsenceComment: inspection.absenceComment,
         sendReportToAdministration: inspection.sendToAdministration
       }));
-      await firstValueFrom(this.http.get(`${API_BASE}/InspectorPlannings/GeneratePdf`, { params: { id: inspection.id } }));
       inspection.status = 'closed';
       this.cache.set(inspection.id, inspection);
       this.todayState.update(items => items.filter(item => item.id !== inspection.id));
@@ -185,6 +184,10 @@ export class InspectionService {
   async reportUrl(id: number): Promise<string> {
     const response = await firstValueFrom(this.http.get<{ url: string }>(`${API_BASE}/Files/GetSecureUrl/${id}`, { params: { type: 'rept' } }));
     return response.url;
+  }
+
+  async generateReport(id: number): Promise<void> {
+    await firstValueFrom(this.http.get(`${API_BASE}/InspectorPlannings/GeneratePdf`, { params: { id } }));
   }
 
   async requestRecovery(email: string): Promise<boolean> {

@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
+import { trackingGuard } from './core/guards/tracking.guard';
 
 export const routes: Routes = [
   { path: 'login', loadComponent: () => import('./pages/login/login.component').then(m => m.LoginComponent) },
@@ -10,8 +11,8 @@ export const routes: Routes = [
     children: [
       { path: 'dashboard', loadComponent: () => import('./pages/dashboard/dashboard.component').then(m => m.DashboardComponent) },
       { path: 'inspection-plan', loadComponent: () => import('./pages/inspection-plan/inspection-plan.component').then(m => m.InspectionPlanComponent) },
-      { path: 'inspection/:id/workers', loadComponent: () => import('./pages/inspection-workers/inspection-workers.component').then(m => m.InspectionWorkersComponent) },
-      { path: 'inspection/:id/declaration', loadComponent: () => import('./pages/inspection-declaration/inspection-declaration.component').then(m => m.InspectionDeclarationComponent) },
+      { path: 'inspection/:id/workers', canActivate: [trackingGuard], loadComponent: () => import('./pages/inspection-workers/inspection-workers.component').then(m => m.InspectionWorkersComponent) },
+      { path: 'inspection/:id/declaration', canActivate: [trackingGuard], loadComponent: () => import('./pages/inspection-declaration/inspection-declaration.component').then(m => m.InspectionDeclarationComponent) },
       { path: 'archive', loadComponent: () => import('./pages/archive/archive.component').then(m => m.ArchiveComponent) },
       { path: 'inspection/:id/report', loadComponent: () => import('./pages/report/report.component').then(m => m.ReportComponent) },
       { path: 'info-box', loadComponent: () => import('./pages/info-box/info-box.component').then(m => m.InfoBoxComponent) },

@@ -11,34 +11,49 @@ interface TrackingStopResponse {
   warning?: string;
 }
 
+export interface MissionStatus {
+  state: 'not-started' | 'active' | 'closed';
+  date: string;
+  startTime: string | null;
+  endTime: string | null;
+  fileGenerated: boolean;
+  remainingVisits: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class TrackingService {
-  constructor(private http: HttpClient, private auth: AuthService) {}
+  constructor(
+    private http: HttpClient,
+    private auth: AuthService,
+  ) {}
 
-  async startMission(): Promise<string> {
+  async startMission(): Promise<void> {
     const inspector = this.auth.currentInspector();
     if (!inspector) throw new Error('Inspector session not available.');
 
-    await firstValueFrom(this.http.post(`${API_BASE}/TrackInspectorDemo/Start`, {}));
-    return `myapp://myapp/startInspection?inspectorId=${encodeURIComponent(inspector.id)}`;
+    await firstValueFrom(
+      this.http.post(`${API_BASE}/TrackInspectorDemo/Start`, {}),
+    );
   }
 
-  async stopMission(): Promise<string> {
+  currentMission(): Promise<MissionStatus> {
+    return firstValueFrom(this.http.get<MissionStatus>(`${API_BASE}/TrackInspectorDemo/Current`));
+  }
+
+  async stopMission(manual = false): Promise<void> {
     const inspector = this.auth.currentInspector();
     if (!inspector) throw new Error('Inspector session not available.');
 
     const result = await firstValueFrom(
-      this.http.post<TrackingStopResponse>(`${API_BASE}/TrackInspectorDemo/Stop`, {}),
+      this.http.post<TrackingStopResponse>(
+        `${API_BASE}/TrackInspectorDemo/Stop`,
+        { manual },
+      ),
     );
     if (!result.fileGenerated) {
-      throw new Error(result.warning || 'The GPS coordinate file was not generated.');
+      throw new Error(
+        result.warning || 'The GPS coordinate file was not generated.',
+      );
     }
-    return this.stopIntent();
-  }
-
-  stopIntent(): string {
-    const inspector = this.auth.currentInspector();
-    if (!inspector) throw new Error('Inspector session not available.');
-    return `myapp://myapp/stopInspection?inspectorId=${encodeURIComponent(inspector.id)}`;
   }
 }

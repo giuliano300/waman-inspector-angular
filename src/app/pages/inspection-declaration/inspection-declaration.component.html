@@ -8,7 +8,6 @@
       </div>
       <div class="inspection-heading__meta">
         <span><small>Date</small><strong>{{ formatDate(inspection.date) }}</strong></span>
-        <span><small>Time</small><strong>{{ inspection.time }}</strong></span>
         <span><small>Representative</small><strong>{{ inspection.representative }}</strong></span>
       </div>
     </div>
@@ -93,7 +92,7 @@
       <div class="inspection-actions">
         <a [routerLink]="['/inspection', id, 'workers']" class="back-button"><i class="ph ph-caret-left ui-icon"></i>Back</a>
         <span class="inspection-action-dock__status"><small>Step 2 of 2</small><strong>Review and declaration</strong></span>
-        <button type="button" class="next-button" [disabled]="loading()" (click)="closeInspection()">{{ loading() ? 'Closing...' : 'Close inspection' }} <i class="ph ph-check-circle ui-icon"></i></button>
+        <button type="button" class="next-button" [disabled]="loading() || closing" (click)="closeInspection()">{{ loading() || closing ? 'Closing...' : 'Close inspection' }} <i class="ph ph-check-circle ui-icon"></i></button>
       </div>
     </div>
   </form>

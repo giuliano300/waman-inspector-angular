@@ -1,4 +1,39 @@
-<app-page-header [eyebrow]="todayLabel" title="Daily inspection plan" description="Open the route or start the inspection when you arrive." />
+<app-page-header [eyebrow]="todayLabel" title="Daily inspection plan" description="Start tracking once for the day, then open each inspection when you arrive." />
+
+<section class="mission-card" aria-label="Daily tracking">
+  <div class="mission-symbol"><i class="ph ph-path" aria-hidden="true"></i></div>
+  <div class="mission-copy" aria-live="polite">
+    <span class="mission-eyebrow">YOUR WORKING DAY</span>
+    @if (checking()) {
+      <h2>Checking tracking status…</h2>
+    } @else if (mission()?.state === 'active') {
+      <h2><span class="live-dot" aria-hidden="true"></span>Tracking active</h2>
+      <p>Started at {{ mission()?.startTime }} · One track for all your inspections.</p>
+    } @else if (mission()?.state === 'closed') {
+      <h2>{{ mission()?.fileGenerated ? 'Tracking ended' : 'Tracking file pending' }}</h2>
+      <p>Stopped at {{ mission()?.endTime }} · {{ mission()?.fileGenerated ? 'Your route has been saved.' : 'Retry to save your route.' }}</p>
+    } @else {
+      <h2>Ready for your day?</h2>
+      <p>Start once. Tracking stays active as you move between locations.</p>
+    }
+  </div>
+  <div class="mission-actions">
+    @if (!checking() && !mission()) {
+      <button type="button" class="mission-button secondary" (click)="refreshMission()"><i class="ph ph-arrow-clockwise" aria-hidden="true"></i>Retry status</button>
+    } @else if (mission()?.state === 'active') {
+      <button type="button" class="mission-button secondary" (click)="requestStop()" [disabled]="checking() || stopping() || !!mission()?.remainingVisits"><i class="ph ph-stop-circle" aria-hidden="true"></i>Stop tracking</button>
+      @if (mission()?.remainingVisits) { <small class="stop-requirement">Complete all {{ mission()?.remainingVisits }} remaining inspection(s) to stop.</small> }
+    } @else if (mission()?.state === 'closed' && !mission()?.fileGenerated) {
+      <button type="button" class="mission-button secondary" (click)="requestStop()" [disabled]="checking() || stopping()"><i class="ph ph-arrow-clockwise" aria-hidden="true"></i>Retry saving file</button>
+    } @else if (mission()?.state !== 'closed' || inspections().length) {
+      <button type="button" class="mission-button primary" (click)="startDay()" [disabled]="checking() || starting() || loading() || !inspections().length">
+        <i class="ph ph-play-circle" aria-hidden="true"></i>{{ starting() ? 'Starting…' : mission()?.state === 'closed' ? 'Resume tracking' : 'Start tracking' }}
+        <i class="ph ph-arrow-right" aria-hidden="true"></i>
+      </button>
+    }
+  </div>
+</section>
+@if (trackingError()) { <div class="mission-error" role="alert">{{ trackingError() }}</div> }
 
 <div class="row">
   <div class="col-md-12">
@@ -11,25 +46,36 @@
           <div class="planning__item-info">
             <section class="planning__meta">
               <span class="mr-30"><i class="ph ph-calendar-check ui-icon color-primary"></i> {{ formatDate(item.date) }}</span>
-              <span><i class="ph ph-clock ui-icon color-primary"></i> {{ item.time }}</span>
             </section>
             <h2>{{ item.location }}</h2>
             <p>{{ item.address }} - {{ item.city }}</p>
           </div>
-          <div class="planning__item-action">
-            <a [href]="maps(item)" target="_blank" rel="noopener" class="planning-action planning-action--navigate">
-              <i class="ph ph-navigation-arrow ui-icon"></i><span>Navigate to<br>Location</span>
+          <div class="visit-actions">
+            <a [href]="maps(item)" target="_blank" rel="noopener" class="visit-directions">
+              <i class="ph ph-navigation-arrow" aria-hidden="true"></i><span>Directions</span>
             </a>
-            <a [routerLink]="['/inspection', item.id, 'workers']" (click)="startInspection(item, $event)" class="planning-action planning-action--start" [attr.aria-disabled]="starting() !== null">
-              <i class="ph ph-play-circle ui-icon"></i><span>{{ starting() === item.id ? 'Starting GPS...' : 'Start' }}<br>Inspection</span>
-            </a>
+            <button type="button" (click)="openInspection(item)" class="visit-open" [disabled]="mission()?.state !== 'active' || checking() || stopping()">
+              <span>Open inspection</span><i class="ph ph-arrow-up-right" aria-hidden="true"></i>
+            </button>
           </div>
         </div>
       } @empty {
         <div class="empty-state"><i class="ph ph-calendar-x ui-icon"></i><p>No inspections scheduled for today.</p></div>
       }
     </div>
-    @if (trackingError()) { <div class="empty-state"><i class="ph ph-warning-circle"></i><p>{{ trackingError() }}</p></div> }
     }
   </div>
 </div>
+
+<dialog #stopDialog class="stop-dialog" aria-labelledby="stop-title" (cancel)="cancelStop($event)">
+  <div class="stop-icon"><i class="ph ph-map-trifold" aria-hidden="true"></i></div>
+  <span class="mission-eyebrow">DAILY TRACKING</span>
+  <h2 id="stop-title">{{ mission()?.state === 'closed' ? 'Save your tracking file' : 'Finish tracking for now?' }}</h2>
+  <p>All inspections must be completed first. Your route will be saved up to the stop time; recorded inspection results will not be changed.</p>
+  @if (mission()?.remainingVisits) { <div class="stop-note">{{ mission()?.remainingVisits }} inspection(s) still to complete.</div> }
+  @if (trackingError()) { <div class="mission-error" role="alert">{{ trackingError() }}</div> }
+  <div class="stop-actions">
+    <button type="button" class="mission-button secondary" (click)="cancelStop()" [disabled]="stopping()">Cancel</button>
+    <button type="button" class="mission-button primary" (click)="confirmStop()" [disabled]="stopping()">{{ stopping() ? 'Saving route…' : mission()?.state === 'closed' ? 'Retry saving' : 'Stop & save route' }}</button>
+  </div>
+</dialog>

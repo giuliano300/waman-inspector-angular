@@ -55,11 +55,11 @@
     } @else {
     <div class="site-table site-table-dashboard">
       <ul class="site-table__top">
-        <li style="width:13%"><span>DATE</span></li><li style="width:10%"><span>TIME</span></li><li style="width:30%"><span>LOCATION</span></li><li style="width:47%"><span>ADDRESS</span></li>
+        <li style="width:18%"><span>DATE</span></li><li style="width:35%"><span>LOCATION</span></li><li style="width:47%"><span>ADDRESS</span></li>
       </ul>
       @for (item of inspections(); track item.id) {
         <ul class="inspection-item">
-          <li style="width:13%">{{ formatDate(item.date) }}</li><li style="width:10%">{{ item.time }}</li><li style="width:30%"><strong class="color-blue">{{ item.location }}</strong></li><li style="width:47%">{{ item.address }} - {{ item.city }}</li>
+          <li style="width:18%">{{ formatDate(item.date) }}</li><li style="width:35%"><strong class="color-blue">{{ item.location }}</strong></li><li style="width:47%">{{ item.address }} - {{ item.city }}</li>
         </ul>
       } @empty {
         <p class="text-center empty">No inspections scheduled for today.</p>
