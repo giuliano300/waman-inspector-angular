@@ -45,6 +45,21 @@
                   <label><input type="radio" [name]="'timesheet-' + worker.id" [(ngModel)]="worker.timesheet" [value]="true"><span>Yes</span></label>
                   <label><input type="radio" [name]="'timesheet-' + worker.id" [(ngModel)]="worker.timesheet" [value]="false"><span>No</span></label>
                 </div>
+                @if (worker.timesheet) {
+                  <div class="timesheet-evidence">
+                    @if (worker.timeSheetPhotoPreview) {
+                      <img [src]="worker.timeSheetPhotoPreview" alt="Timesheet photo preview">
+                    } @else if (worker.timeSheetPhotoAvailable) {
+                      <span class="timesheet-evidence__status"><i class="ph ph-check-circle ui-icon"></i> Photo attached</span>
+                    }
+                    <label class="timesheet-evidence__button">
+                      <i class="ph ph-camera ui-icon"></i>
+                      {{ worker.timeSheetPhotoAvailable || worker.timeSheetPhotoFile ? 'Replace photo' : 'Take or attach photo' }}
+                      <input type="file" accept="image/jpeg,image/png" capture="environment" (change)="selectTimesheetPhoto(worker, $event)">
+                    </label>
+                    <small>JPEG or PNG, maximum 5 MB.</small>
+                  </div>
+                }
               </fieldset>
               <fieldset class="decision-field">
                 <legend>Worker found on site?</legend>

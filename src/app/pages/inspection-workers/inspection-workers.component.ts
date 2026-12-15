@@ -25,6 +25,22 @@ export class InspectionWorkersComponent implements OnInit {
   openSignature(worker: Worker): void { this.selectedWorker = worker; this.signatureOpen = true; }
   confirmSignature(value: string): void { if (this.selectedWorker) this.selectedWorker.signature = value; this.signatureOpen = false; }
 
+  selectTimesheetPhoto(worker: Worker, event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    if (!['image/jpeg', 'image/png'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+      this.error = 'Choose a JPEG or PNG photo up to 5 MB.';
+      input.value = '';
+      return;
+    }
+    this.error = '';
+    worker.timeSheetPhotoFile = file;
+    const reader = new FileReader();
+    reader.onload = () => worker.timeSheetPhotoPreview = typeof reader.result === 'string' ? reader.result : undefined;
+    reader.readAsDataURL(file);
+  }
+
   async continue(): Promise<void> {
     if (!this.inspection) return;
     this.error = '';

@@ -11,7 +11,7 @@ interface LegacyPlanning {
 }
 interface LegacyDetail {
   worker: { id: number; idCardNumber?: string; name?: string; lastName?: string; mobile?: string; jobTypeId: number };
-  det: { id: number; timeSheet?: boolean; foundAtWork?: boolean; otherIssues?: string; signature?: string };
+  det: { id: number; timeSheet?: boolean; foundAtWork?: boolean; otherIssues?: string; signature?: string; timeSheetPhotoAvailable?: boolean };
   jobTypeName?: string;
 }
 type LegacyCollection<T> = T[] | { $values?: T[] } | null | undefined;
@@ -157,6 +157,14 @@ export class InspectionService {
           otherIssues: worker.otherIssues,
           signature: this.signatureForSave(worker.signature)
       }))));
+      await Promise.all(inspection.workers.filter(worker => worker.timesheet && worker.timeSheetPhotoFile).map(async worker => {
+        const file = worker.timeSheetPhotoFile!;
+        await firstValueFrom(this.http.post(`${API_BASE}/InspectorPlanningDetails/TimesheetPhoto/${worker.detailId}`, file, {
+          headers: { 'Content-Type': file.type }
+        }));
+        worker.timeSheetPhotoAvailable = true;
+        worker.timeSheetPhotoFile = undefined;
+      }));
       if (inspection.inspectorComments.trim()) {
         await firstValueFrom(this.http.post(`${API_BASE}/InspectorPlannings/UpdateComments/${inspection.id}`, JSON.stringify(inspection.inspectorComments), { headers: { 'Content-Type': 'application/json' } }));
       }
@@ -231,7 +239,8 @@ export class InspectionService {
         timesheet: detail.det.timeSheet ?? false,
         foundAtWork: detail.det.foundAtWork ?? false,
         otherIssues: detail.det.otherIssues ?? '',
-        signature: this.signatureUrl(detail.det.signature)
+        signature: this.signatureUrl(detail.det.signature),
+        timeSheetPhotoAvailable: detail.det.timeSheetPhotoAvailable ?? false
       }))
     };
   }

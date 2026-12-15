@@ -1,1 +1,7 @@
 /* Visual styles are shared with the original Inspector implementation. */
+.timesheet-evidence { margin-top: 12px; display: grid; gap: 8px; }
+.timesheet-evidence img { width: 100%; max-width: 240px; max-height: 160px; object-fit: cover; border: 1px solid #d5dee3; border-radius: 12px; }
+.timesheet-evidence__status { display: inline-flex; align-items: center; gap: 6px; color: #067647; font-size: .78rem; font-weight: 750; }
+.timesheet-evidence__button { width: fit-content; min-height: 42px; padding: 9px 13px; display: inline-flex; align-items: center; gap: 7px; color: #087eaf; background: #eef9fd; border: 1px solid #8fcce7; border-radius: 10px; font-size: .78rem; font-weight: 800; cursor: pointer; }
+.timesheet-evidence__button input { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
+.timesheet-evidence small { color: #667085; font-size: .68rem; }
